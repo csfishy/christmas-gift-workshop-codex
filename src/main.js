@@ -50,7 +50,7 @@ const pointer=new T.Vector2(),sway=new T.Vector2()
 const home=new T.Vector3(0,6.69,0),target=new T.Vector3(),head=new T.Vector3()
 const sound=document.querySelector('button')
 const greeting=document.querySelector('#greeting')
-let time=0,journey=-1,lastNote=-1,song=false,replay=false,touched=-10
+let time=0,journey=-1,lastNote=-1,song=false,touched=-10
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
 const wave=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t))
@@ -64,8 +64,7 @@ function touch(x,y,tap) {
   if(tap){
     music.start()
     sound.classList.add('active')
-    if(journey<0){
-      replay=song
+    if(!song){
       song=true
       journey=0
       music.launch()
@@ -107,7 +106,7 @@ function frame(dt) {
   }
   const j=journey
   const finale=j<0 ? Number(song) : ease(18.4,21.2,j)
-  const framing=finale+Number(replay && j>=0)*(1-ease(0,1.25,j))
+  const framing=finale
   if(greeting.classList.contains('show') !== (finale>.33)){
     greeting.classList.toggle('show',finale>.33)
     greeting.setAttribute('aria-hidden',String(finale<=.33))
@@ -142,7 +141,7 @@ function frame(dt) {
   star.rotation.set(.105*Math.sin(time*1.63),.26*Math.sin(time*1.84)+free*Math.sin(j*3.1),.088*Math.cos(2*time)-free*Math.sin(j*2.7))
   star.scale.setScalar((1+.055*Math.sin(3*time)+magic*.16)*(1-free*.56)*(1-dissolve))
   star.visible=dissolve<.999
-  star.userData.pulse.value=j<0 ? (time%4.5)/1.65 : 2
+  star.userData.pulse.value=!song ? (time%4.5)/1.65 : 2
   aura.position.copy(star.position)
   aura.position.z+=.58
   aura.intensity=(4+magic*7)*(1-dissolve)

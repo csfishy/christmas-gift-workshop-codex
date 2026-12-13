@@ -13,6 +13,42 @@
   transition: opacity .38s;
 }
 #greeting.show { opacity: 1 }
+#signature {
+  position: absolute;
+  z-index: 1;
+  top: calc(max(3.6%, env(safe-area-inset-top)) + min(52vw, 33.75vh));
+  left: 50%;
+  transform: translate(-50%, -15%);
+  padding: 0 16px;
+  line-height: 46px;
+  white-space: nowrap;
+  font-family: "Songti TC", "Noto Serif TC", serif;
+  font-size: clamp(16px, 2.3vh, 22px);
+  letter-spacing: .12em;
+  color: #fff1c3;
+  text-decoration: underline solid #ffda8688 1px;
+  text-underline-offset: .36em;
+  text-shadow: 0 1px 4px #050923, 0 0 10px #ffb23499;
+  visibility: hidden;
+  opacity: 0;
+}
+#signature i { font-family: Georgia, serif; letter-spacing: .04em }
+#signature:is(:hover,:focus-visible) { color: white; text-decoration-color: currentColor }
+#greeting.show + #signature {
+  visibility: visible;
+  opacity: 1;
+  transition: visibility 0s 2s, opacity .85s 2s;
+}
+body:has(canvas[style*="card.jpg"]) #signature {
+  top: auto;
+  bottom: 1%;
+  background: #09143199;
+  border-radius: 24px;
+}
+@media (max-height: 520px) {
+  #greeting { width: 49vh }
+  #signature { top: 27%; font-size: 14px }
+}
 #greeting.show text {
   stroke-width: .72;
   animation: reveal 1.38s cubic-bezier(.36,.12,.42,1) both;
