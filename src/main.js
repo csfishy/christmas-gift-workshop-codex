@@ -57,7 +57,7 @@ const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
 const wave=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t))
 function local(x,y,depth=8) {
-  return new T.Vector3(x*half*depth*.5,y*span*depth*.5,-depth)
+  return new T.Vector3((x+camera.projectionMatrix.elements[8])*half*depth*.5,y*span*depth*.5,-depth)
 }
 function touch(x,y,tap) {
   pointer.set(x/width*2-1,1-y/height*2)
@@ -108,7 +108,7 @@ function frame(dt) {
   }
   const j=journey
   const finale=j<0 ? Number(song) : ease(18.4,21.2,j)
-  const framing=finale
+  const wide=width>=height
   if(greeting.classList.contains('show') !== (finale>.33)){
     greeting.classList.toggle('show',finale>.33)
     greeting.setAttribute('aria-hidden',String(finale<=.33))
@@ -122,20 +122,28 @@ function frame(dt) {
   if(time-touched>2)pointer.multiplyScalar(Math.exp(-dt*1.6))
   sway.lerp(pointer,1-Math.exp(-dt*3.3))
   const orbit=.26*Math.sin(time*.32)+sway.x*.74+Math.sin(j*1.83)*fly*1.85
-  const pitch=.063+fly*.27+speed*.18+sway.y*.015+framing*.095
+  // Compose a clear stretch of sky above the star for the five lines of the wish.
   const base=Math.max(14.1,5.64/half)
-  camera.position.set(orbit,3.1+.08*Math.cos(time*.43)+sway.y*.34+fly*5+fly*fly*53+liftOff*5,
-    base-fly*65-wave(.02,1.7,1.8,4,j)*1.68+framing*(2.55+(.92-span)*23))
-  camera.rotation.set(pitch, Math.atan2(orbit,base)*(1-fly)+fly*.08*Math.cos(j),.14*Math.sin(j*1.66)*speed,'YXZ')
+  const distance=wide ? 15 : 20.1/span+1.25
+  const endPitch=wide ? .056 : Math.atan(3.59/distance)+Math.atan(.06*span)
+  const pitch=.063+fly*.27+speed*.18+sway.y*.015*(1-finale)+finale*(endPitch-.063)
+  camera.position.set(orbit,3.1+(.08*Math.cos(time*.43)+sway.y*.34)*(1-finale)+fly*5+fly*fly*53+liftOff*5,
+    base-fly*65-wave(.02,1.7,1.8,4,j)*1.68+finale*(distance-base))
+  camera.rotation.set(pitch, Math.atan2(orbit,base+finale*(distance-base))*(1-fly)+fly*.08*Math.cos(j),.14*Math.sin(j*1.66)*speed,'YXZ')
   camera.updateMatrixWorld()
-  // Open up the space between the lowest branches and the bows as the camera settles.
-  tree.crown.position.y=1.29*framing
-  home.y=6.69+tree.crown.position.y
+  if(wide && finale>0){
+    const offset=-.225*width*finale
+    if(!camera.view?.enabled||camera.view.offsetX!==offset||camera.view.height!==height){
+      camera.setViewOffset(width,height,offset,0,width,height)
+    }
+  }else if(camera.view?.enabled){
+    camera.clearViewOffset()
+  }
   if(finale>.33){
-    ribbonAnchor.set(0,1.61,1.9).project(camera)
+    ribbonAnchor.set(0,1.35,1.9).project(camera)
     signature.style.transform=`translate3d(${Math.round(width*(1+ribbonAnchor.x)/2)}px,${Math.round(height*(1-ribbonAnchor.y)/2)}px,0) translate(-50%,-50%)`
   }
-  sky(time,high,magic,half,framing)
+  sky(time,high,magic,half,finale)
   tree.group.visible=village.group.visible=high<.98
   tree.update(time,magic*.36)
   village.update(time)

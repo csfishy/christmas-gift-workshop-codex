@@ -1,11 +1,17 @@
+@font-face {
+  font-family: "Winter Wish";
+  src: url("/wish.woff2") format("woff2");
+  font-display: swap;
+}
 #greeting {
   font-family: 'Great Vibes', cursive;
   position: absolute;
   z-index: 1;
-  top: max(3.6%, env(safe-area-inset-top));
+  top: max(2.3%, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  width: min(97vw, 54vh);
+  width: min(78vw, 35vh);
+  width: min(78vw, 35dvh, calc(41dvh - 2 * env(safe-area-inset-top)));
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px #060a2e) drop-shadow(0 0 9px #ffa51b88);
@@ -13,12 +19,83 @@
   transition: opacity .38s;
 }
 #greeting.show { opacity: 1 }
+#wish {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 35%;
+  transform: translate(-50%,-50%);
+  display: grid;
+  justify-items: center;
+  row-gap: .54em;
+  font: min(6.3vw, 2.95vh, 38px)/1.15 "Winter Wish", "Kaiti TC", KaiTi, serif;
+  font-size: min(6.3vw, 2.95dvh, 38px);
+  letter-spacing: .1em;
+  color: #fff8df;
+  text-shadow: 0 1px 3px #0b1031, 0 0 8px #07102e;
+  pointer-events: none;
+  visibility: hidden;
+}
+#wish::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30% -28%;
+  background: radial-gradient(ellipse, #050d2d99 8%, #050d2d60 46%, transparent 73%);
+}
+#wish > span {
+  position: relative;
+  white-space: nowrap;
+}
+#wish > span:first-child { color: #ffe8a3; font-size: 1.07em }
+#wish > span:last-child {
+  color: #ffdf87;
+  font-size: 1.22em;
+  letter-spacing: .17em;
+  margin-top: .13em;
+}
+#wish span span { display: inline-block }
+#greeting.show + #wish {
+  visibility: visible;
+  animation: appear 1s 1.7s both;
+}
+#greeting.show + #wish span span {
+  animation: ink .46s var(--delay) ease-out both;
+}
+#greeting.show + #wish > span::after {
+  content: "";
+  position: absolute;
+  width: .18em;
+  height: .18em;
+  top: 55%;
+  border-radius: 50%;
+  background: #fffef0;
+  box-shadow: 0 0 .24em .1em #ffdd75, 0 0 .7em .28em #ffac3777;
+  animation: write var(--duration) var(--start) linear both;
+}
+@keyframes appear {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+@keyframes ink {
+  from { clip-path: polygon(-50% -50%, -50% -50%, -50% -50%, -50% 150%); opacity: 0 }
+  48% { color: white; text-shadow: 0 0 .25em #ffd076, 0 0 .6em #ffbc45 }
+  to { clip-path: polygon(-50% -50%, 180% -50%, 150% 150%, -50% 150%); opacity: 1 }
+}
+@keyframes write {
+  0% { left: 0; opacity: 0 }
+  8%, 86% { opacity: 1 }
+  25%, 65% { transform: translateY(-.28em) }
+  45%, 78% { transform: translateY(.23em) }
+  100% { left: 100%; opacity: 0 }
+}
 #signature {
   position: absolute;
   z-index: 1;
   top: 0;
   left: 0;
-  width: clamp(162px, min(60vw, 28vh), 310px);
+  width: clamp(156px, min(54vw, 24vh), 300px);
+  width: clamp(156px, min(54vw, 24dvh), 300px);
   min-height: 44px;
   display: grid;
   align-items: center;
@@ -50,19 +127,22 @@
 #signature:active svg {
   transform: scale(.96);
 }
-#greeting.show + #signature {
+#greeting.show ~ #signature {
   visibility: visible;
   opacity: 1;
-  transition: visibility 0s 2s, opacity .85s 2s;
+  transition: visibility 0s var(--sign), opacity .52s var(--sign);
 }
-#greeting.show + #signature .swash {
-  animation: reveal .9s ease-out 2.4s both;
+#greeting.show ~ #signature .autograph {
+  animation: reveal 1.55s ease-in-out calc(var(--sign) + .22s) both;
 }
-#greeting.show + #signature .ripple {
-  animation: ripple 2.3s ease-out 2.2s infinite both;
+#greeting.show ~ #signature .swash {
+  animation: reveal .7s ease-out calc(var(--sign) + 1.28s) both;
 }
-#greeting.show + #signature .arrow {
-  animation: beckon 2.3s ease-in-out 2.2s infinite;
+#greeting.show ~ #signature .ripple {
+  animation: ripple 2.3s ease-out calc(var(--sign) + 1.6s) infinite both;
+}
+#greeting.show ~ #signature .arrow {
+  animation: beckon 2.3s ease-in-out calc(var(--sign) + 1.6s) infinite;
 }
 @keyframes ripple {
   from { transform: scale(.95); opacity: .95 }
@@ -73,16 +153,23 @@
   18% { transform: translate(7px, -7px) }
 }
 @media (prefers-reduced-motion: reduce) {
-  #greeting.show + #signature :is(.ripple,.arrow) { animation: none }
+  #greeting.show ~ #signature :is(.ripple,.arrow) { animation: none }
+  #greeting.show + #wish > span::after { display: none }
 }
-/* The fallback photo is 720 × 1600 and fits inside the viewport. */
-body:has(canvas[style*="card.jpg"]) #signature {
-  top: calc(50% + min(24vh, 53.33vw));
+.snow-globe #signature {
+  top: 82%;
   left: 50%;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -50%);
 }
-@media (max-height: 520px) {
-  #greeting { width: 49vh }
+@media (min-aspect-ratio: 1/1) {
+  #greeting { left: 27.5%; top: 7%; width: min(44vw, 51vh) }
+  #wish { left: 27.5%; top: 62%; font-size: min(3.75vw,4.4vh,40px) }
+  #wish::before {
+    inset: -45% -30%;
+    background: radial-gradient(ellipse, #040821db 10%, #050d2dab 45%, transparent 73%);
+  }
+  #signature { width: clamp(145px, min(32vw, 34vh), 300px) }
+  .snow-globe #signature { left: 72.5%; width: clamp(130px, 24vh, 270px) }
 }
 #greeting.show text {
   stroke-width: .72;
@@ -108,9 +195,4 @@ body:has(canvas[style*="card.jpg"]) #signature {
   from { opacity: .05 }
   55% { opacity: 1 }
   to { opacity: .45 }
-}
-body:has(canvas[style*="card.jpg"]) #greeting {
-  top: 1%;
-  width: min(75vw,44vh);
-  filter: drop-shadow(0 2px 2px #050b2e) drop-shadow(0 0 9px #020b32);
 }

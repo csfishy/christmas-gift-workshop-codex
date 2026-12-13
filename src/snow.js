@@ -6,12 +6,15 @@ const music=createMusic()
 const sound=document.querySelector('button')
 const dots=Array.from({length:108},()=>[Math.random(),Math.random(),Math.random()])
 const bursts=[]
+document.body.classList.add('snow-globe')
 const photo=new Image()
 photo.onload=()=>{
   canvas.style.background='url("'+photo.src+'") center/contain no-repeat'
   document.body.classList.add('ready')
 }
 photo.src='./card.jpg'
+const valley=new Image()
+valley.src='./valley.jpg'
 function resize(){
   canvas.width=innerWidth*2
   canvas.height=innerHeight*2
@@ -20,13 +23,14 @@ function resize(){
 resize()
 window.addEventListener('resize',resize)
 document.addEventListener('visibilitychange',()=>music.pause(document.hidden))
-let started=false
+let started=false, settlingAt=Infinity
 const greeting=document.querySelector('#greeting')
 function sparkle(x,y,tap){
   if(tap){
     music.start()
     if(!started){
       music.launch()
+      settlingAt=performance.now()+18000
       setTimeout(()=>{
         greeting.classList.add('show')
         greeting.setAttribute('aria-hidden','false')
@@ -45,6 +49,15 @@ canvas.onkeydown=e=>{if(['Enter','Space'].includes(e.code))sparkle(innerWidth/2,
 sound.onclick=()=>sound.classList.toggle('muted',music.toggleMute())
 function draw(now){
   ctx.clearRect(0,0,innerWidth,innerHeight)
+  if(now>settlingAt && valley.naturalWidth){
+    const center=innerWidth*(innerWidth>=innerHeight ? .725 : .5)
+    const w=innerHeight*valley.naturalWidth/valley.naturalHeight
+    ctx.globalAlpha=Math.min(1,(now-settlingAt)/1600)
+    ctx.fillStyle='#050d26'
+    ctx.fillRect(0,0,innerWidth,innerHeight)
+    ctx.drawImage(valley,center-w/2,0,w,innerHeight)
+    ctx.globalAlpha=1
+  }
   ctx.fillStyle='#fffc'
   for(const [x,y,r] of dots){
     ctx.beginPath()

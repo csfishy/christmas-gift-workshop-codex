@@ -35,8 +35,6 @@ export function createTree(THREE) {
     return m
   }
 
-  mesh(new THREE.CylinderGeometry(.14, .24, 3, 10),
-    new THREE.MeshLambertMaterial({ color: 0x3d221d }), group).position.y = 1.5
   mesh(new THREE.ConeGeometry(1.78, 5.67, 16),
     new THREE.MeshLambertMaterial({ color: 0x052c32 })).position.y = 3.615
 
@@ -358,6 +356,10 @@ export function createTree(THREE) {
       }
     }
     const red = 0xe51234, champagne = 0xffcb62, blue = 0x036e84, ivory = 0xffefe0
+    // A second row nestles under the boughs, behind the small parcels.
+    parcel(-.91, .67, 1.08, .86, .8, .12, red, champagne)
+    parcel(.22, .78, 1.05, .77, .85, -.09, champagne, red)
+    parcel(1.15, .65, .74, .95, .72, .1, blue, ivory)
     parcel(-1.96, .79, .84, .83, .81, .23, red, champagne)
     parcel(-1.36, 1.74, .95, .45, .72, -.29, champagne, red)
     parcel(-.52, 1.67, .54, .72, .53, .15, blue, ivory)
