@@ -5,7 +5,7 @@
   top: max(3.6%, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  width: min(97vw, 63vh);
+  width: min(97vw, 54vh);
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px #060a2e) drop-shadow(0 0 9px #ffa51b88);
@@ -16,38 +16,47 @@
 #signature {
   position: absolute;
   z-index: 1;
-  top: calc(max(3.6%, env(safe-area-inset-top)) + min(52vw, 33.75vh));
+  top: calc(max(3.6%, env(safe-area-inset-top)) + min(58vw, 32vh));
   left: 50%;
-  transform: translate(-50%, -15%);
-  padding: 0 16px;
-  line-height: 46px;
-  white-space: nowrap;
-  font-family: "Songti TC", "Noto Serif TC", serif;
-  font-size: clamp(16px, 2.3vh, 22px);
-  letter-spacing: .12em;
-  color: #fff1c3;
-  text-decoration: underline solid #ffda8688 1px;
-  text-underline-offset: .36em;
-  text-shadow: 0 1px 4px #050923, 0 0 10px #ffb23499;
+  transform: translate(-50%, -50%);
+  width: clamp(152px, min(56vw, 31vh), 286px);
+  min-height: 44px;
+  display: grid;
+  align-items: center;
   visibility: hidden;
   opacity: 0;
 }
-#signature i { font-family: Georgia, serif; letter-spacing: .04em }
-#signature:is(:hover,:focus-visible) { color: white; text-decoration-color: currentColor }
+#signature svg {
+  width: 100%;
+  overflow: visible;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 2px 3px #060a2e) drop-shadow(0 0 7px #ffa51b99);
+  transition: transform .3s, filter .3s;
+}
+#signature:is(:hover,:focus-visible,:active) svg {
+  transform: rotate(-6deg) scale(1.06);
+  filter: drop-shadow(0 1px 3px #060a2e) drop-shadow(0 0 6px #ffbc45);
+}
 #greeting.show + #signature {
   visibility: visible;
   opacity: 1;
   transition: visibility 0s 2s, opacity .85s 2s;
 }
+#greeting.show + #signature .swash {
+  animation: reveal .9s ease-out 2.4s both;
+}
+#greeting.show + #signature use {
+  animation: shimmer 1.6s ease-in-out 2.7s infinite alternate both;
+}
 body:has(canvas[style*="card.jpg"]) #signature {
   top: auto;
   bottom: 1%;
-  background: #09143199;
-  border-radius: 24px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 2px #020b32);
 }
 @media (max-height: 520px) {
   #greeting { width: 49vh }
-  #signature { top: 27%; font-size: 14px }
+  #signature { top: 33% }
 }
 #greeting.show text {
   stroke-width: .72;
