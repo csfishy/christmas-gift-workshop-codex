@@ -5,6 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 export function createTree(THREE) {
   const group = new THREE.Group()
   group.name = 'Fir'
+  const crown = new THREE.Group()
+  group.add(crown)
   const { sin, cos, PI } = Math
   const tau = PI * 2
   let seed = 9173
@@ -16,9 +18,9 @@ export function createTree(THREE) {
   const time = { value: 0 }
   const power = { value: 0 }
 
-  function mesh(geometry, material) {
+  function mesh(geometry, material, parent = crown) {
     const m = new THREE.Mesh(geometry, material)
-    group.add(m)
+    parent.add(m)
     return m
   }
 
@@ -29,12 +31,12 @@ export function createTree(THREE) {
       m.setMatrixAt(i, transform.makeScale(r, r, r).setPosition(p))
       if (c) m.setColorAt(i, c)
     })
-    group.add(m)
+    crown.add(m)
     return m
   }
 
-  mesh(new THREE.CylinderGeometry(.14, .24, 2, 10),
-    new THREE.MeshLambertMaterial({ color: 0x3d221d })).position.y = 1
+  mesh(new THREE.CylinderGeometry(.14, .24, 3, 10),
+    new THREE.MeshLambertMaterial({ color: 0x3d221d }), group).position.y = 1.5
   mesh(new THREE.ConeGeometry(1.78, 5.67, 16),
     new THREE.MeshLambertMaterial({ color: 0x052c32 })).position.y = 3.615
 
@@ -194,7 +196,7 @@ export function createTree(THREE) {
         r: r * 2.24, c: color(0xffecd5) })
     }
   }
-  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cords),
+  crown.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cords),
     new THREE.LineBasicMaterial({ color: 0x825438, transparent: true, opacity: .58 })))
   instances(new THREE.CylinderGeometry(.21, .28, .37, 7), gold, caps)
   instances(new THREE.SphereGeometry(1, 14, 10), new THREE.ShaderMaterial({
@@ -294,7 +296,7 @@ export function createTree(THREE) {
       `,
     })
     function shade(x, z, w, d, angle) {
-      const plane = mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), shadow)
+      const plane = mesh(new THREE.PlaneGeometry(w, d).rotateX(-PI / 2), shadow, group)
       plane.position.set(x, .015, z)
       plane.rotation.y = angle
       plane.renderOrder = -2
@@ -366,14 +368,14 @@ export function createTree(THREE) {
     parcel(-2.35, 1.59, .56, .36, .47, .21, ivory, red)
     mesh(mergeGeometries(paper), new THREE.MeshPhongMaterial({
       vertexColors: true, specular: 0x997c7d, shininess: 24,
-    }))
+    }), group)
     mesh(mergeGeometries(satin), new THREE.MeshPhongMaterial({
       side: THREE.DoubleSide, vertexColors: true, specular: 0xffe798, shininess: 15,
-    }))
+    }), group)
   }
 
   return {
-    group,
+    group, crown,
     update(t, energy = 0) {
       time.value = t
       power.value = energy

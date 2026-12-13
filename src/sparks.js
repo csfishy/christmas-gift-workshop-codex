@@ -82,7 +82,7 @@ export function makeStar() {
   return root
 }
 
-export function effects(scene,camera) {
+export function effects(scene,camera,crown) {
   const u={t:{value:0},pixels:{value:1},speed:{value:0},flight:{value:0}}
   const snow=cloud(3200,u,`
     vec3 p=(s-.5)*vec3(32.,18.,28.);
@@ -116,7 +116,7 @@ export function effects(scene,camera) {
     gl_PointSize=(.045+.24*pow(s.z,6.))*pixels/max(1.,-eye.z);
     gl_Position=projectionMatrix*eye;
   `)
-  scene.add(dust)
+  crown.add(dust)
   const pool=4400
   const sparks=cloud(pool,u,`
     float age=(t-birth.x)/birth.y;

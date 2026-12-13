@@ -16,7 +16,7 @@ const film=createFilm(renderer)
 const music=createMusic()
 const tree=createTree(T), village=createVillage(T), sky=winter(scene)
 const star=makeStar()
-const fx=effects(scene,camera)
+const fx=effects(scene,camera,tree.crown)
 const stag=constellation(camera)
 const moonlight=new T.DirectionalLight(0xc1d8ff,1.7)
 moonlight.position.set(-6,10,-4)
@@ -50,6 +50,8 @@ const pointer=new T.Vector2(),sway=new T.Vector2()
 const home=new T.Vector3(0,6.69,0),target=new T.Vector3(),head=new T.Vector3()
 const sound=document.querySelector('button')
 const greeting=document.querySelector('#greeting')
+const signature=document.querySelector('#signature')
+const ribbonAnchor=new T.Vector3()
 let time=0,journey=-1,lastNote=-1,song=false,touched=-10
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
@@ -126,6 +128,13 @@ function frame(dt) {
     base-fly*65-wave(.02,1.7,1.8,4,j)*1.68+framing*(2.55+(.92-span)*23))
   camera.rotation.set(pitch, Math.atan2(orbit,base)*(1-fly)+fly*.08*Math.cos(j),.14*Math.sin(j*1.66)*speed,'YXZ')
   camera.updateMatrixWorld()
+  // Open up the space between the lowest branches and the bows as the camera settles.
+  tree.crown.position.y=1.29*framing
+  home.y=6.69+tree.crown.position.y
+  if(finale>.33){
+    ribbonAnchor.set(0,1.61,1.9).project(camera)
+    signature.style.transform=`translate3d(${Math.round(width*(1+ribbonAnchor.x)/2)}px,${Math.round(height*(1-ribbonAnchor.y)/2)}px,0) translate(-50%,-50%)`
+  }
   sky(time,high,magic,half,framing)
   tree.group.visible=village.group.visible=high<.98
   tree.update(time,magic*.36)
