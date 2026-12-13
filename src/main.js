@@ -49,7 +49,8 @@ window.addEventListener('resize',resize)
 const pointer=new T.Vector2(),sway=new T.Vector2()
 const home=new T.Vector3(0,6.69,0),target=new T.Vector3(),head=new T.Vector3()
 const sound=document.querySelector('button')
-let time=0,journey=-1,lastNote=-1,song=false,touched=-10
+const greeting=document.querySelector('#greeting')
+let time=0,journey=-1,lastNote=-1,song=false,replay=false,touched=-10
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
 const wave=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t))
@@ -62,9 +63,10 @@ function touch(x,y,tap) {
   const note=Math.round((pointer.y+1)*4+pointer.x*1.2)
   if(tap){
     music.start()
-    song=true
     sound.classList.add('active')
     if(journey<0){
+      replay=song
+      song=true
       journey=0
       music.launch()
     }
@@ -104,6 +106,12 @@ function frame(dt) {
     if(journey>22) journey=-1
   }
   const j=journey
+  const finale=j<0 ? Number(song) : ease(18.4,21.2,j)
+  const framing=finale+Number(replay && j>=0)*(1-ease(0,1.25,j))
+  if(greeting.classList.contains('show') !== (finale>.33)){
+    greeting.classList.toggle('show',finale>.33)
+    greeting.setAttribute('aria-hidden',String(finale<=.33))
+  }
   const fly=wave(1.5,8,14.8,18,j)
   const high=wave(3.8,8.8,14.25,17.7,j)
   const speed=wave(2.3,5.3,7.4,9.6,j)+wave(14.45,15.45,16.6,17.84,j)
@@ -113,13 +121,13 @@ function frame(dt) {
   if(time-touched>2)pointer.multiplyScalar(Math.exp(-dt*1.6))
   sway.lerp(pointer,1-Math.exp(-dt*3.3))
   const orbit=.26*Math.sin(time*.32)+sway.x*.74+Math.sin(j*1.83)*fly*1.85
-  const pitch=.063+fly*.27+speed*.18+sway.y*.015
+  const pitch=.063+fly*.27+speed*.18+sway.y*.015+framing*.095
   const base=Math.max(14.1,5.64/half)
   camera.position.set(orbit,3.1+.08*Math.cos(time*.43)+sway.y*.34+fly*5+fly*fly*53+liftOff*5,
-    base-fly*65-wave(.02,1.7,1.8,4,j)*1.68)
+    base-fly*65-wave(.02,1.7,1.8,4,j)*1.68+framing*(2.55+(.92-span)*23))
   camera.rotation.set(pitch, Math.atan2(orbit,base)*(1-fly)+fly*.08*Math.cos(j),.14*Math.sin(j*1.66)*speed,'YXZ')
   camera.updateMatrixWorld()
-  sky(time,high,magic,half)
+  sky(time,high,magic,half,framing)
   tree.group.visible=village.group.visible=high<.98
   tree.update(time,magic*.36)
   village.update(time)

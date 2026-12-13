@@ -130,11 +130,11 @@ export function winter(scene) {
   }))
   floor.rotation.x=-Math.PI/2
   land.add(floor)
-  return (t,high,magic,viewWidth)=>{
+  return (t,high,magic,viewWidth,finale)=>{
     u.time.value=t
     u.high.value=high
     u.magic.value=magic
-    u.moon.value.set(-Math.min(.33,viewWidth*.265),.348,Math.min(.048,viewWidth*.092))
+    u.moon.value.set(-Math.min(.33,viewWidth*.265)-finale*viewWidth*.47,.348,Math.min(.048,viewWidth*.092))
     land.visible=high<.98
   }
 }

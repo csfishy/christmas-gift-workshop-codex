@@ -21,10 +21,21 @@ resize()
 window.addEventListener('resize',resize)
 document.addEventListener('visibilitychange',()=>music.pause(document.hidden))
 let started=false
+const greeting=document.querySelector('#greeting')
+let timer
 function sparkle(x,y,tap){
   if(tap){
     music.start()
-    if(!started)music.launch()
+    if(!started||greeting.classList.contains('show')){
+      music.launch()
+      greeting.classList.remove('show')
+      greeting.setAttribute('aria-hidden','true')
+      clearTimeout(timer)
+      timer=setTimeout(()=>{
+        greeting.classList.add('show')
+        greeting.setAttribute('aria-hidden','false')
+      },19400)
+    }
     started=true
     sound.classList.add('active')
   }
